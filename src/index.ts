@@ -144,7 +144,11 @@ export class FilenDesktop {
 			app.on("window-all-closed", () => {
 				this.shouldExitOnQuit = true
 
-				app.exit(0)
+				// app.quit() runs the standard before-quit/will-quit sequence so the worker's will-quit handler can
+				// gracefully kill rclone and terminate the worker thread before the process tears down. app.exit() would
+				// skip those events and hard-exit while the worker isolate / rclone children are still live, which
+				// SIGSEGVs in native teardown (and hangs the whole compositor on Wayland)
+				app.quit()
 			})
 
 			// An explicit quit - macOS Cmd+Q, Windows/Linux Ctrl+Q or the app-menu Quit, the macOS Dock "Quit" item - flips

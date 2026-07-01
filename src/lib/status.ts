@@ -60,7 +60,9 @@ export class Status {
 						label: "Exit",
 						type: "normal",
 						click: () => {
-							app?.exit(0)
+							// app.quit() (not app.exit) so the worker's will-quit handler gracefully kills rclone and
+							// terminates the worker thread before exit, avoiding the SIGSEGV-on-hard-exit crash
+							app?.quit()
 						}
 					}
 				])
